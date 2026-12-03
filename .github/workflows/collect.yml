@@ -1,0 +1,40 @@
+name: Check SFU exam schedule
+
+on:
+  schedule:
+    - cron: '2-59/5 * * * *'
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: Check SFU access without submitting a snapshot
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sfu-exam-collector
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check SFU exam schedule
+        env:
+          COLLECTOR_TOKEN: ${{ secrets.COLLECTOR_TOKEN }}
+          COLLECTOR_URL: ${{ vars.COLLECTOR_URL }}
+          PROBE_ONLY: ${{ inputs.probe }}
+        run: |
+          if [[ "$PROBE_ONLY" == true ]]; then
+            node collector.mjs --probe
+          elif [[ -n "$COLLECTOR_TOKEN" && -n "$COLLECTOR_URL" ]]; then
+            node collector.mjs
+          else
+            echo 'Collector is waiting for configuration.'
+          fi
