@@ -38,6 +38,7 @@ async function collect() {
 }
 
 collect().catch((error) => {
-  console.error(error.message);
+  const code = error.cause?.code;
+  console.error(code ? `${error.message} (${code})` : error.message);
   process.exitCode = 1;
 });
