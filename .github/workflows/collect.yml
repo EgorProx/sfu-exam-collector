@@ -30,6 +30,7 @@ jobs:
           COLLECTOR_TOKEN: ${{ secrets.COLLECTOR_TOKEN }}
           COLLECTOR_URL: ${{ vars.COLLECTOR_URL }}
           PROBE_ONLY: ${{ inputs.probe }}
+          NODE_EXTRA_CA_CERTS: ${{ github.workspace }}/globalsign-r3-dv-intermediate.pem
         run: |
           if [[ "$PROBE_ONLY" == true ]]; then
             node collector.mjs --probe
